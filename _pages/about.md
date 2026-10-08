@@ -43,19 +43,19 @@ redirect_from:
 
 <section class="metric-grid" aria-label="Highlights">
   <div class="metric-card">
-    <strong>26</strong>
+    <strong>33</strong>
     <span>AI and robotics papers</span>
   </div>
   <div class="metric-card">
-    <strong>9</strong>
-    <span>first-author papers in TPAMI, CVPR, ICCV, IJCAI, TCSVT, EAAI, IROS</span>
+    <strong>11</strong>
+    <span>first-author/corresponding papers in TPAMI, CVPR, ICCV, IJCAI, TCSVT, EAAI, IROS</span>
   </div>
   <div class="metric-card">
     <strong>8</strong>
     <span>authorized or disclosed patents</span>
   </div>
   <div class="metric-card">
-    <strong>700+</strong>
+    <strong>1K+</strong>
     <span>GitHub stars for an embodied navigation engine</span>
   </div>
   <div class="metric-card">
@@ -73,6 +73,7 @@ I am pursuing my Ph.D. in Control Science and Engineering from [Tongji Universit
 My research focuses on **vision-and-language navigation**, **embodied AI**, **vision-language large models**, **multimodal perception and decision-making**, **causal learning**, **knowledge distillation**, and **trajectory-instruction generation**. My broader goal is to make embodied agents robust enough to understand language, perceive complex scenes, reason under uncertainty, and act reliably in the physical world. [![Google Scholar Citations](https://img.shields.io/endpoint?url={{ url | url_encode }}&logo=Google%20Scholar&labelColor=f6f6f6&color=9cf&style=flat&label=citations)](https://scholar.google.com/citations?user=AW2gZ8cAAAAJ)
 
 # News {#news}
+- *2026.09*：One paper accepted by NeurIPS 2026.
 - *2026.07*: One paper accepted by TASE.
 - *2026.05*: One paper accepted by TPAMI.
 - *2026.06*: Two papers accepted by ECCV 2026.
