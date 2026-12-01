@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: google-scholar-stats
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,7 +37,7 @@ jobs:
           GOOGLE_SCHOLAR_ID: 'AW2gZ8cAAAAJ'
         run: |
           cd google_scholar_crawler
-          python3 main.py
+          timeout 180s python3 -u main.py
       - name: Publish stats branch
         run: |
           cd google_scholar_crawler/results
