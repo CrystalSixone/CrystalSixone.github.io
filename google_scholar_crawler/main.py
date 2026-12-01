@@ -1,23 +1,62 @@
-from scholarly import scholarly
-import jsonpickle
+import argparse
 import json
-from datetime import datetime
 import os
+from datetime import datetime, timezone
+from pathlib import Path
 
-author: dict = scholarly.search_author_id(os.environ['GOOGLE_SCHOLAR_ID'])
-scholarly.fill(author, sections=['basics', 'indices', 'counts', 'publications'])
-name = author['name']
-author['updated'] = str(datetime.now())
-author['publications'] = {v['author_pub_id']:v for v in author['publications']}
-print(json.dumps(author, indent=2))
-os.makedirs('results', exist_ok=True)
-with open(f'results/gs_data.json', 'w') as outfile:
-    json.dump(author, outfile, ensure_ascii=False)
 
-shieldio_data = {
-  "schemaVersion": 1,
-  "label": "citations",
-  "message": f"{author['citedby']}",
-}
-with open(f'results/gs_data_shieldsio.json', 'w') as outfile:
-    json.dump(shieldio_data, outfile, ensure_ascii=False)
+def fetch_author(scholar_id):
+    from scholarly import scholarly
+
+    scholarly.set_timeout(30)
+    scholarly.set_retries(2)
+    author = scholarly.search_author_id(scholar_id)
+    scholarly.fill(author, sections=['basics', 'indices', 'counts', 'publications'])
+    return author
+
+
+def prepare_author(author, scholar_id):
+    if author.get('scholar_id') != scholar_id:
+        raise ValueError('Google Scholar returned a different author profile')
+    if type(author.get('citedby')) is not int or author['citedby'] < 0:
+        raise ValueError('Google Scholar did not return a valid citation count')
+    publications = author.get('publications')
+    if not isinstance(publications, list) or not publications:
+        raise ValueError('Google Scholar did not return the publication list')
+    for publication in publications:
+        if (not publication.get('author_pub_id')
+                or type(publication.get('num_citations')) is not int
+                or publication['num_citations'] < 0):
+            raise ValueError('Google Scholar returned incomplete publication data')
+    author = dict(author)
+    author['updated'] = datetime.now(timezone.utc).isoformat()
+    author['publications'] = {p['author_pub_id']: p for p in publications}
+    return author
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--output-dir', type=Path,
+                        default=Path(__file__).resolve().parent / 'results')
+    args = parser.parse_args()
+    scholar_id = os.environ.get('GOOGLE_SCHOLAR_ID', '').strip()
+    if not scholar_id:
+        raise ValueError('GOOGLE_SCHOLAR_ID must be configured')
+    # Validate before writing, so a failed crawl cannot replace the last good data.
+    author = prepare_author(fetch_author(scholar_id), scholar_id)
+    shieldsio_data = {
+        'schemaVersion': 1,
+        'label': 'citations',
+        'message': str(author['citedby']),
+    }
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    for filename, data in [('gs_data.json', author),
+                           ('gs_data_shieldsio.json', shieldsio_data)]:
+        with (args.output_dir / filename).open('w', encoding='utf-8') as outfile:
+            json.dump(data, outfile, ensure_ascii=False)
+    print(f"Updated {author['name']}: {author['citedby']} citations, "
+          f"{len(author['publications'])} publications ({author['updated']})")
+
+
+if __name__ == '__main__':
+    main()

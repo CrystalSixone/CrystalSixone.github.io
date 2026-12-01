@@ -1,19 +1,30 @@
 <script>
     $(document).ready(function () {
+        var rawUrl = 'https://raw.githubusercontent.com/{{ site.repository }}/google-scholar-stats/gs_data.json';
         {% if site.google_scholar_stats_use_cdn %}
-        var gsDataBaseUrl = 'https://cdn.jsdelivr.net/gh/{{ site.repository }}@'
+        var dataUrl = 'https://cdn.jsdelivr.net/gh/{{ site.repository }}@google-scholar-stats/gs_data.json';
         {% else %}
-        var gsDataBaseUrl = 'https://raw.githubusercontent.com/{{ site.repository }}/'
+        var dataUrl = rawUrl;
         {% endif %}
-        $.getJSON(gsDataBaseUrl + "google-scholar-stats/gs_data.json", function (data) {
-            var totalCitation = data['citedby']
-            document.getElementById('total_cit').innerHTML = totalCitation;
-            var citationEles = document.getElementsByClassName('show_paper_citations')
+        function showCitations(data) {
+            var totalCitation = document.getElementById('total_cit');
+            if (totalCitation && typeof data.citedby === 'number') {
+                totalCitation.textContent = data.citedby;
+                totalCitation.title = 'Citation data updated: ' + data.updated;
+            }
+            var publications = data.publications || {};
+            var citationEles = document.getElementsByClassName('show_paper_citations');
             Array.prototype.forEach.call(citationEles, element => {
-                var paperId = element.getAttribute('data')
-                var numCitations = data['publications'][paperId]['num_citations']
-                element.innerHTML = '| Citations: ' + numCitations;
+                var paper = publications[element.getAttribute('data')];
+                if (paper && typeof paper.num_citations === 'number') {
+                    element.textContent = '| Citations: ' + paper.num_citations;
+                }
             });
+        }
+        $.getJSON(dataUrl, showCitations).fail(function () {
+            if (dataUrl !== rawUrl) {
+                $.getJSON(rawUrl, showCitations);
+            }
         });
-    })
+    });
 </script>

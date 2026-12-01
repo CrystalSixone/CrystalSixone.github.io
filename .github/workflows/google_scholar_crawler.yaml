@@ -3,7 +3,7 @@ name: Get Citation Data
 on:
   page_build:
   schedule:
-    - cron: '0 8 * * *'
+    - cron: '23 8 * * *'
   workflow_dispatch:
 
 permissions:
@@ -12,26 +12,28 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: google_scholar_crawler/requirements.txt
       - name: Install Python dependencies
         run: |
           python3 -m pip install --upgrade pip
           pip3 install -r google_scholar_crawler/requirements.txt
+      - name: Test citation data validation
+        run: python3 -m unittest discover -s google_scholar_crawler -p 'test_*.py'
       - name: Fetch Google Scholar stats
         id: scholar
-        continue-on-error: true
         env:
-          GOOGLE_SCHOLAR_ID: ${{ secrets.GOOGLE_SCHOLAR_ID }}
+          GOOGLE_SCHOLAR_ID: ${{ vars.GOOGLE_SCHOLAR_ID || secrets.GOOGLE_SCHOLAR_ID || 'AW2gZ8cAAAAJ' }}
         run: |
-          if [ -z "${GOOGLE_SCHOLAR_ID}" ]; then
-            echo "GOOGLE_SCHOLAR_ID secret is not configured; skipping crawl."
-            exit 0
-          fi
           cd google_scholar_crawler
           python3 main.py
       - name: Publish stats branch
-        if: steps.scholar.outcome == 'success'
         run: |
           cd google_scholar_crawler/results
           git init
