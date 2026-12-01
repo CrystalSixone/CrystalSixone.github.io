@@ -29,7 +29,8 @@ jobs:
       - name: Fetch Google Scholar stats
         id: scholar
         env:
-          GOOGLE_SCHOLAR_ID: ${{ vars.GOOGLE_SCHOLAR_ID || secrets.GOOGLE_SCHOLAR_ID || 'AW2gZ8cAAAAJ' }}
+          # Public profile ID from _config.yml; no secret is required.
+          GOOGLE_SCHOLAR_ID: 'AW2gZ8cAAAAJ'
         run: |
           cd google_scholar_crawler
           python3 main.py
